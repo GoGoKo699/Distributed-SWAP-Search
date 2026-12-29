@@ -11,3 +11,9 @@
 ## Closely related exchange tests
 
 [Single-pair assistance](https://github.com/GoGoKo699/Entanglement-Assisted-Swap-Test) and [feedback for a SWAP measurement](https://github.com/GoGoKo699/SWAP-Measurement-Feedback) motivate charging for the resource and specifying message direction. [Werner parity](https://github.com/GoGoKo699/Werner-Parity-Readout) studies a temporal two-pair decision. [Exchange measurement cost](https://github.com/GoGoKo699/Quantum-Exchange-Measurement-Cost) treats stronger output demands, including retaining quantum systems. A lower bound for a richer output need not hold after all but one bit are discarded. The [entropy telescope](../science/one-way.md) uses only isolated defects and the all-positive answer. No global priority claim is needed.
+
+## A random channel position and a bounded reply
+
+[Puzzuoli and Watrous, Theorem 3 and Section 3](https://arxiv.org/abs/1604.08197) consider a channel that keeps one randomly selected subsystem, reveals the index and discards the rest. Optimal discrimination for their pair requires a reference as large as the whole input. Here the other positive-channel outputs remain available, the verdict need only have constant advantage and the index is hidden. The [label proof](../science/bounded-feedback.md) controls the information in those outputs and allows a fixed reverse budget.
+
+The reply convention and path normalization come from the [single-pair feedback converse](https://github.com/GoGoKo699/SWAP-Measurement-Feedback/blob/28ad54f126bc6a1ffac96c2b8a425bcf3931bc6f/science/converse.md#the-row-bound-for-interactive-protocols). Search uses unconditional gaps between specified sectors. A dimension-weighted average for one pair alone would give no such simultaneous guarantee.

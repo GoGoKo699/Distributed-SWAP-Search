@@ -126,9 +126,9 @@ Compare Choi matrices to bound the output by twice the independent uniform repla
 
 Prerequisites M14, M19 · W 2,5 · [One-way proof](../science/one-way.md)
 
-### M21 · Why does the final dimension matter?
+### M21 · Why does the choice of final register matter?
 
-Sum the entropy increments, subtract all data-register bits and compute the positive coefficient at 90 percent success.
+Sum the entropy increments, subtract all data-register bits and compute the positive coefficient at 90 percent success. Compare this with keeping a classical label for each positive output in [the stronger bound](../science/bounded-feedback.md#why-the-labels-fit).
 
 Prerequisites M15, M20 · W 5 · [One-way proof](../science/one-way.md)
 
@@ -182,6 +182,6 @@ Prerequisites M12, M28 · W 6 · [Feedback proof](../science/feedback.md)
 
 ### M30 · Where can the conclusion fail?
 
-Repeat the accounting at two-thirds success and fixed dimension to identify which estimates lose force.
+Guess a complete reply and fill mismatches with a fair coin. Use the two-copy moment to turn M17 into a classical label test. Replace outputs one by one, then bound the final record by the collision estimate and reference entropy. Explain why this handles two-thirds success and why the growing-budget tradeoff remains open.
 
-Prerequisites M21, M24, M29 · W 5,6 · [Model](../science/README.md)
+Prerequisites M21, M24, M29 · W 5,6,7 · [Bounded feedback](../science/bounded-feedback.md)
