@@ -1,6 +1,6 @@
 # A destructive decision on exchange sectors
 
-[Overview](../README.md) · [One-way bound](one-way.md) · [Two-way bounds](feedback.md)
+[Overview](../README.md) · [One-way bound](one-way.md) · [Bounded feedback](bounded-feedback.md) · [Two-way bounds](feedback.md)
 
 Let $`F_i`$ swap the two isomorphic registers of pair $`i`$, using their agreed identification. Each has dimension $`d\ge2`$. For some unknown string $`s\in\{+1,-1\}^n`$, the joint density matrix obeys
 
@@ -14,7 +14,7 @@ The two laboratories start with a maximally entangled state of Schmidt rank $`K`
 
 ## Theorem
 
-With $`n`$ growing and integer $`d\ge n^2`$, the infimal cost is $`\Theta(n\log_2 d)`$ with messages only from Alice to Bob, and $`\Theta(\sqrt n\log_2 d)`$ under interactive local operations and classical communication (LOCC). Constants are uniform in that range.
+With $`n`$ growing and integer $`d\ge n^2`$, the infimal cost is $`\Theta(n\log_2 d)`$ with messages only from Alice to Bob or any fixed number of reverse bits, and $`\Theta(\sqrt n\log_2 d)`$ under interactive local operations and classical communication (LOCC). Constants are uniform in that range.
 
 For one-way achievability Alice teleports all her registers using $`n\lceil\log_2 d\rceil`$ Bell pairs. Bob measures the commuting exchange signs locally. For necessity choose, as admissible test states, products of
 
@@ -24,7 +24,9 @@ W_s^{\rm state}=\frac{I+sF}{d(d+s)},\qquad s=\pm1 .
 
 These are normalized projectors onto the corresponding sectors. Each marginal is maximally mixed. Even though Alice's record alone says nothing, it selects a correlated input to a family of channels on Bob's side. [Summing the cost of these correlations](one-way.md) gives the extensive bound.
 
-With feedback the labs can [query a sign in superposition](feedback.md). The lower bound applies even to protocols that never simulate a query. Twirling and the positivity of partially transposed LOCC effects give a low-degree approximation to the answer whenever the resource is small. The approximate degree of OR then rules out such a resource.
+With a fixed budget on all signals from Bob, including timing and termination, the [classical measurement record bound](bounded-feedback.md) keeps the same order. Guessing one bit leaves 70% success. The new entropy estimate can use this weaker signal even on a single specimen.
+
+With unrestricted feedback the labs can [query a sign in superposition](feedback.md). The lower bound applies even to protocols that never simulate a query. Twirling and the positivity of partially transposed LOCC effects give a low-degree approximation to the answer whenever the resource is small. The approximate degree of OR then rules out such a resource.
 
 ## A boundary case
 

@@ -85,3 +85,5 @@ The initial total entropy is nonnegative and the final one is at most $`n\log d+
 ```
 
 In particular the leading coefficient of $`n\log d`$ is $`2g^2-1=7/25`$. The subtraction of the entire data dimension in bits is essential. Even a product input can gain nearly a full register of entropy per use without assistance. At success two thirds this proof gives no positive leading coefficient. The original specimen need not survive an attempted decision, so ordinary independent repetition cannot be assumed.
+
+The [classical label argument](bounded-feedback.md) avoids this dimensional subtraction. It settles two-thirds success and the lower success probabilities that arise when guessing a bounded reply.

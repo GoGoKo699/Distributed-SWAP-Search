@@ -1,5 +1,6 @@
-"""Finite examples for the one-way witness and interactive SWAP search."""
+"""Finite examples for one-way, bounded-feedback and interactive SWAP search."""
 from functools import reduce
+from itertools import product
 from math import asin, ceil, sin, sqrt
 import unittest
 
@@ -54,6 +55,25 @@ def entropy(state):
     values = np.linalg.eigvalsh(state)
     positive = values[values > 1e-14]
     return -positive @ np.log2(positive)
+
+
+def design(d):
+    """Weights q and vectors x. The measurement effects are d q |x><x|."""
+    for x in np.eye(d):
+        yield 1 / (d * (d+1)), x
+    for phases in product((1, 1j, -1, -1j), repeat=d-1):
+        yield d / ((d+1) * 4**(d-1)), np.array((1, *phases)) / sqrt(d)
+
+
+def compress(matrix, x):
+    """Take the matrix element in vector x on the first register only."""
+    v = tensor(x[:, None], np.eye(len(matrix) // len(x)))
+    return v.conj().T @ matrix @ v
+
+
+def block_deficit(blocks):
+    """Sum Tr A(log A - log q) for pairs (q, subnormalized block A)."""
+    return sum(-entropy(a) - np.trace(a).real * np.log2(q) for q, a in blocks)
 
 
 class SwapSearch(unittest.TestCase):
@@ -130,6 +150,90 @@ class SwapSearch(unittest.TestCase):
             state = out
         self.close(total, entropy(state) - initial)
         self.assertLessEqual(total, 2*np.log2(d) + np.log2(z) + TOL)
+
+    def test_design_and_bell_label(self):
+        for d in (2, 3, 4):
+            moment = sum(q * tensor(projector(x), projector(x)) for q, x in design(d))
+            self.close(moment, (np.eye(d*d) + swap(d)) / (d * (d+1)))
+
+        d = 2
+        c = d**4 / (d*d-1)**2
+        rho = projector(np.eye(d).ravel() / sqrt(d))
+        delta = witness((np.eye(d*d) + swap(d)) / 2, d)
+        h = delta @ delta
+        true = false = wrong = 0
+        for q, x in design(d):
+            real_block = d * q * compress(rho, x)
+            test = (d / c) * compress(h, x)
+            self.assertLessEqual(np.linalg.eigvalsh(test)[-1], 1 + TOL)
+            true += np.trace(real_block @ test)
+            false += q * np.trace(trace_first(rho, d) @ test)
+            # The prepared output uses the conjugate vector. The test uses x.
+            wrong += np.trace(real_block @ ((d / c) * compress(h, x.conj())))
+        self.close([true, false, wrong], [5/8, 3/8, 11/24])
+        self.assertGreater(abs(true - wrong), TOL)
+
+    def test_two_site_hybrids(self):
+        d, k = 3, 2
+        rng = np.random.default_rng(927)
+        v = random_matrix(rng, d*d*k, 1).ravel()
+        state = projector(v / np.linalg.norm(v))
+        reference = trace_first(state, d*d)
+        self.assertGreater(entropy(reference), 0.5)
+        h = np.log2(2*d / (d+1))
+        labels = list(design(d))
+
+        # Apply W+ to the second site, leaving the first input and R intact.
+        ops = [tensor(np.eye(d), a, np.eye(k)) for a in kraus(d, 1)]
+        later = sum(a @ state @ a.conj().T for a in ops)
+        # Each hybrid block stores a reference weight and the actual state
+        # multiplied by the probability of the earlier labels.
+        earlier = [(q, d*q * compress(state, x)) for q, x in labels]
+        previous = None
+        increments = []
+        for i, inputs in enumerate(([(1., later)], earlier)):
+            before, after = [], []
+            change = 0.
+            for prior, block in inputs:
+                p = np.trace(block).real
+                rho = block / p
+                side = trace_first(rho, d)
+                ops = [tensor(a, np.eye(len(side))) for a in kraus(d, 1)]
+                out = sum(a @ rho @ a.conj().T for a in ops)
+                measured = [(q, d*q * compress(rho, x)) for q, x in labels]
+                self.close(sum(a for _, a in measured), side)
+                prepared = sum(tensor(projector(x.conj()), a)
+                               for (_, x), (_, a) in zip(labels, measured))
+                self.close(prepared, out)
+
+                old = np.log2(d) - entropy(out) + entropy(side)
+                new = block_deficit(measured) + entropy(side)
+                self.assertLessEqual(old, h + TOL)
+                self.assertGreaterEqual(new, old - TOL)
+                change += p * (new - old)
+                before.append((prior, p*out))
+                after.extend((prior*q, p*a) for q, a in measured)
+
+            if previous is not None:
+                for (q, a), (r, b) in zip(previous, before, strict=True):
+                    self.close(q, r)
+                    self.close(a, b)
+            start = block_deficit(before) + (2-i)*np.log2(d) + entropy(reference)
+            end = block_deficit(after) + (1-i)*np.log2(d) + entropy(reference)
+            self.close(end - start, change)
+            if i == 0:
+                initial = start
+            previous = after
+            increments.append(change)
+
+        self.close(sum(increments), end - initial)
+        self.close(sum(a for _, a in after), reference)
+        law = [(q, np.trace(a).real) for q, a in after]
+        collision = sum(p*p / q for q, p in law)
+        classical = sum(p * np.log2(p/q) for q, p in law)
+        self.assertLessEqual(np.log2(collision), 2*h + TOL)
+        self.assertLessEqual(classical, np.log2(collision) + TOL)
+        self.assertLessEqual(end - classical, np.log2(k) + TOL)
 
     def test_subset_inversion(self):
         # The exact OR effect rejects only the all-symmetric sector.

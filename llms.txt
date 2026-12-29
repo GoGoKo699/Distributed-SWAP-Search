@@ -4,7 +4,8 @@ Decide if any exchange sign is negative with 90% worst-case success on one joint
 
 - [Question and costs](README.md)
 - [Model and exact promises](science/README.md)
-- [Forward-only entropy telescope](science/one-way.md)
+- [Original forward-only squared witness](science/one-way.md)
+- [Any fixed number of reverse bits](science/bounded-feedback.md), including timing. This proof also handles any fixed success above half as dimension grows.
 - [Interactive routing and degree bound](science/feedback.md)
 - [Learning guide](learning/README.md) and [milestones](learning/milestones.md)
 - [Prior work](references/README.md) and [tests](verification/README.md)
