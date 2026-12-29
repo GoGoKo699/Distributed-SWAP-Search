@@ -1,0 +1,10 @@
+# Distributed SWAP search
+
+Decide if any exchange sign is negative with 90% worst-case success on one joint specimen. All logarithms count bits. The separation assumes local dimension at least the square of the pair count.
+
+- [Question and costs](README.md)
+- [Model and exact promises](science/README.md)
+- [Forward-only entropy telescope](science/one-way.md)
+- [Interactive routing and degree bound](science/feedback.md)
+- [Learning guide](learning/README.md) and [milestones](learning/milestones.md)
+- [Prior work](references/README.md) and [tests](verification/README.md)
